@@ -1,4 +1,5 @@
 // Import database and model
+const { Track, setupDatabase, closeDatabase } = require('./setup');
 
 // Seed data
 const sampleTracks = [
@@ -101,3 +102,28 @@ const sampleTracks = [
 ];
 
 // Seed database with sample data
+async function seedDatabase() {
+  try {
+    // Initialize database connection
+    await setupDatabase();
+
+    // Clear existing tracks (optional - removes old data before seeding)
+    await Track.destroy({ where: {} });
+    console.log('Cleared existing tracks.');
+
+    // Bulk create sample tracks
+    const createdTracks = await Track.bulkCreate(sampleTracks);
+    console.log(`Successfully seeded database with ${createdTracks.length} tracks.`);
+
+    // Close database connection
+    await closeDatabase();
+  } catch (error) {
+    console.error('Error seeding database:', error.message);
+    process.exit(1);
+  }
+}
+
+// Run seed function if this file is executed directly
+if (require.main === module) {
+  seedDatabase();
+}
